@@ -28,10 +28,10 @@ const ServiceRequestsTable = ({ requests, isLoading }: Props) => {
   const showEmpty = !isLoading && requests.length === 0;
 
   return (
-    <section className="rounded-xl border border-border bg-card">
-      <div className="flex items-center gap-2 border-b border-border px-6 py-4">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-100 text-primary">
-          <RiToolsFill className="size-4" aria-hidden />
+    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+      <div className="flex items-center gap-2.5 border-b border-border px-6 py-4">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-100 text-primary ring-1 ring-inset ring-primary/10">
+          <RiToolsFill className="size-5" aria-hidden />
         </span>
         <h2 className="text-xs font-bold uppercase tracking-wide text-gray-600">
           Latest Service Requests
@@ -39,11 +39,11 @@ const ServiceRequestsTable = ({ requests, isLoading }: Props) => {
       </div>
 
       {showEmpty ? (
-        <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-          <span className="mb-3 flex size-10 items-center justify-center rounded-lg bg-secondary text-foreground-300">
+        <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+          <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-secondary text-foreground-300 ring-1 ring-inset ring-border">
             <RiInboxLine className="size-5" aria-hidden />
           </span>
-          <p className="text-sm font-medium text-foreground">
+          <p className="text-sm font-semibold text-foreground">
             No service requests yet
           </p>
           <p className="mt-1 text-xs text-foreground-300">
@@ -54,11 +54,11 @@ const ServiceRequestsTable = ({ requests, isLoading }: Props) => {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-border bg-gray-100">
+              <tr className="border-b border-border bg-muted/40">
                 {columnHeaders.map((header) => (
                   <th
                     key={header}
-                    className="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-foreground-200"
+                    className="px-6 py-3.5 text-xs font-semibold uppercase tracking-wide text-foreground-200"
                   >
                     {header}
                   </th>
@@ -99,9 +99,9 @@ const ServiceRequestsTable = ({ requests, isLoading }: Props) => {
                     return (
                       <tr
                         key={request.id}
-                        className="border-b border-border last:border-0"
+                        className="border-b border-border transition-colors last:border-0 hover:bg-muted/60"
                       >
-                        <td className="whitespace-nowrap px-6 py-4 text-sm text-foreground-200">
+                        <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-foreground">
                           {request.reference}
                         </td>
                         <td className="px-6 py-4 text-sm text-foreground">
@@ -114,10 +114,15 @@ const ServiceRequestsTable = ({ requests, isLoading }: Props) => {
                           <StatusBadge
                             label={priority.label}
                             tone={priority.tone}
+                            withDot
                           />
                         </td>
                         <td className="whitespace-nowrap px-6 py-4">
-                          <StatusBadge label={status.label} tone={status.tone} />
+                          <StatusBadge
+                            label={status.label}
+                            tone={status.tone}
+                            withDot
+                          />
                         </td>
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-foreground-300">
                           {formatDate(request.createdAt)}

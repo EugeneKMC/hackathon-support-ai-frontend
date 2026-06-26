@@ -8,11 +8,11 @@ import type { SeatStatus } from "@/types/seat/seat-types";
 export type BadgeTone = "neutral" | "primary" | "success" | "warning" | "danger";
 
 export const badgeToneClasses: Record<BadgeTone, string> = {
-  neutral: "bg-secondary text-secondary-foreground",
-  primary: "bg-primary-100 text-primary",
-  success: "bg-primary-100 text-primary",
-  warning: "bg-secondary text-foreground-200",
-  danger: "bg-destructive/10 text-destructive",
+  neutral: "bg-secondary text-foreground-200 ring-1 ring-inset ring-border",
+  primary: "bg-primary-100 text-primary ring-1 ring-inset ring-primary/15",
+  success: "bg-success/10 text-success ring-1 ring-inset ring-success/20",
+  warning: "bg-warning/10 text-warning ring-1 ring-inset ring-warning/25",
+  danger: "bg-destructive/10 text-destructive ring-1 ring-inset ring-destructive/20",
 };
 
 export const invoiceStatusConfig: Record<

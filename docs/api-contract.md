@@ -50,11 +50,63 @@ List endpoints return `PaginatedResponse<T>` (envelope around a paged set):
 pageNumber: number   // 1-based
 pageSize:   number
 sort?:      string   // "field:direction", e.g. "createdAt:desc"
+search?:    string   // free-text query; see "Search & AI fallback" below
 ```
 
 **Sort is always by date.** Frontend default (sent when caller omits it) is `sort=createdAt:desc`.
 List endpoints must default to date‑descending when `sort` is absent. Invoices/seats may sort by their own
 date field (`issuedDate`/`assignedDate`) if `createdAt` isn't meaningful — just keep it date‑descending by default.
+
+### Search & AI fallback
+
+All three list endpoints (`GET /invoices`, `GET /seats`, `GET /service-requests`) accept an
+optional free-text `search` query param. It is sent only when the user types something — an empty
+search is omitted from the query string.
+
+```
+GET /invoices?pageNumber=1&pageSize=15&search=pending invoices for March to June
+```
+
+**Backend behavior contract:**
+
+1. Attempt to satisfy `search` with native filtering first (your own query logic).
+2. If the query **can't** be parsed natively (e.g. natural language like
+   `"get my pending invoices for the months of March to June"`), forward the raw query to OpenAI to
+   produce a **structured filter**, apply that filter, and set the response's `data.ai` object.
+3. Either way, return results in the **same `PaginatedResponse` envelope** (items + paging). AI usage
+   never changes the response shape — only whether `data.ai` is present.
+
+**`data.ai` shape** (present only when AI interpreted the query):
+
+```ts
+type AiSearchMeta = {
+  handledByAi: boolean;            // true when OpenAI interpreted the query
+  interpretation?: string | null; // short human-readable summary of the applied filter
+};
+```
+
+- **Omit `data.ai` entirely** for normal (non-AI) responses — native filtering, or no `search` at all.
+- When AI is used, set `handledByAi: true` and include a short `interpretation` string the frontend
+  displays, e.g. `"Pending invoices issued Mar–Jun 2026"`.
+
+**Synchronous, single round trip.** The endpoint returns the final paged results plus the `ai` meta in
+one response — there is no separate AI call from the client. The frontend shows a blinking AI indicator
+while the request is in flight, and a persistent "Interpreted by AI" chip once `data.ai.handledByAi` is
+`true`.
+
+Example AI-interpreted response:
+
+```json
+{
+  "data": {
+    "items": [ /* ...invoices... */ ],
+    "hasNextPage": false, "hasPreviousPage": false,
+    "pageNumber": 1, "totalCount": 4, "totalPages": 1,
+    "ai": { "handledByAi": true, "interpretation": "Pending invoices issued Mar–Jun 2026" }
+  },
+  "errors": [], "message": "OK", "success": true
+}
+```
 
 ### Error contract
 

@@ -31,16 +31,16 @@ const AvailableSeatsCard = ({ seats, isLoading }: Props) => {
   const usedPercent = seats.total > 0 ? (seats.used / seats.total) * 100 : 0;
 
   return (
-    <SummaryCard label="Available Seats" icon={RiTeamLine}>
+    <SummaryCard label="Available Seats" icon={RiTeamLine} interactive>
       <div className="flex items-baseline gap-2">
-        <p className="text-2xl font-semibold tracking-tight text-foreground">
+        <p className="text-3xl font-semibold tracking-tight text-foreground">
           {seats.used} / {seats.total}
         </p>
         <p className="text-xs text-foreground-300">seats in use</p>
       </div>
-      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+      <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
         <div
-          className="h-full rounded-full bg-primary"
+          className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
           style={{ width: `${usedPercent}%` }}
         />
       </div>
