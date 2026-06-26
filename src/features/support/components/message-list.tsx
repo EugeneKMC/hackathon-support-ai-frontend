@@ -1,5 +1,6 @@
 import AssistantBubble from "@/features/support/components/assistant-bubble";
 import AssistantEmailMessage from "@/features/support/components/assistant-email-message";
+import AssistantTypingIndicator from "@/features/support/components/assistant-typing-indicator";
 import UserBubble from "@/features/support/components/user-bubble";
 import type { SupportMessage } from "@/features/support/types/support-types";
 
@@ -8,6 +9,7 @@ type Props = {
   userName: string;
   userInitials: string;
   accountName: string;
+  isTyping: boolean;
   onQuickReply: (reply: string) => void;
   onReply: () => void;
   onForward: () => void;
@@ -18,6 +20,7 @@ const MessageList = ({
   userName,
   userInitials,
   accountName,
+  isTyping,
   onQuickReply,
   onReply,
   onForward,
@@ -61,6 +64,8 @@ const MessageList = ({
           />
         );
       })}
+
+      {isTyping && <AssistantTypingIndicator />}
     </div>
   );
 };
