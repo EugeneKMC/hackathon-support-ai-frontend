@@ -9,13 +9,23 @@ type Props = {
   onChange: (value: string) => void;
   onSubmit: () => void;
   inputRef: RefObject<HTMLInputElement | null>;
+  disabled?: boolean;
+  placeholder?: string;
 };
 
-const ChatComposer = ({ value, onChange, onSubmit, inputRef }: Props) => {
+const ChatComposer = ({
+  value,
+  onChange,
+  onSubmit,
+  inputRef,
+  disabled = false,
+  placeholder = "Type a message…",
+}: Props) => {
   const inputId = useId();
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (disabled) return;
     onSubmit();
   };
 
@@ -44,9 +54,10 @@ const ChatComposer = ({ value, onChange, onSubmit, inputRef }: Props) => {
           onChange={(event: ChangeEvent<HTMLInputElement>) =>
             onChange(event.target.value)
           }
-          placeholder="Type a message…"
+          placeholder={placeholder}
           autoComplete="off"
-          className="min-w-0 flex-1 bg-transparent py-2 text-sm text-foreground placeholder:text-foreground-300 focus:outline-none"
+          disabled={disabled}
+          className="min-w-0 flex-1 bg-transparent py-2 text-sm text-foreground placeholder:text-foreground-300 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
         />
         <button
           type="button"
@@ -62,7 +73,7 @@ const ChatComposer = ({ value, onChange, onSubmit, inputRef }: Props) => {
         size="icon"
         rounded="full"
         aria-label="Send message"
-        disabled={!value.trim()}
+        disabled={disabled || !value.trim()}
       >
         <RiSendPlaneFill className="size-5" aria-hidden />
       </Button>

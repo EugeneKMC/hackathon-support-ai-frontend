@@ -5,57 +5,82 @@ import ChatComposer from "@/features/support/components/chat-composer";
 import ChatHeader from "@/features/support/components/chat-header";
 import MessageList from "@/features/support/components/message-list";
 import {
-  CANNED_ASSISTANT_REPLY,
+  ASSISTANT_GREETING,
   FALLBACK_ACCOUNT_NAME,
   FALLBACK_USER_NAME,
-  mockConversation,
 } from "@/features/support/config/mock-conversation";
+import { buildChatHistory } from "@/features/support/helpers/build-chat-history";
 import { formatClock } from "@/features/support/helpers/format-time";
 import type { SupportMessage } from "@/features/support/types/support-types";
 import { useAuth } from "@/features/auth/context/auth-provider";
 import { getInitials } from "@/features/navigation/helpers/get-initials";
+import useSendChatMessage from "@/api/client/support/mutations/use-send-chat-message";
+
+const GREETING_ID = "assistant-greeting";
+
+// Local-only greeting bubble: rendered for warmth but never sent as history.
+const greetingMessage: SupportMessage = {
+  id: GREETING_ID,
+  sender: "assistant",
+  kind: "text",
+  timestamp: "",
+  body: ASSISTANT_GREETING,
+};
 
 const SupportChat = () => {
   const { user, client } = useAuth();
-  const [messages, setMessages] = useState<SupportMessage[]>(mockConversation);
+  const [messages, setMessages] = useState<SupportMessage[]>([greetingMessage]);
   const [input, setInput] = useState("");
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const clientId = client?.clientId ?? user?.client_id;
+
   const userName = user?.name ?? FALLBACK_USER_NAME;
   const userInitials = getInitials(user?.name) === "?" ? "You" : getInitials(user?.name);
   const accountName = client?.companyName ?? FALLBACK_ACCOUNT_NAME;
+
+  const { mutate, isPending } = useSendChatMessage({
+    onSuccess: (response) => {
+      const assistantMessage: SupportMessage = {
+        id: `assistant-${Date.now()}`,
+        sender: "assistant",
+        kind: "text",
+        timestamp: formatClock(new Date()),
+        body: response.reply,
+      };
+      setMessages((prev) => [...prev, assistantMessage]);
+    },
+  });
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
       top: scrollRef.current.scrollHeight,
       behavior: "smooth",
     });
-  }, [messages]);
+  }, [messages, isPending]);
 
   const sendMessage = (body: string) => {
     const trimmed = body.trim();
-    if (!trimmed) return;
+    if (!trimmed || isPending || !clientId) return;
 
-    // TODO: wire to Twilio — currently appends to local in-memory state only.
-    const now = new Date();
     const userMessage: SupportMessage = {
-      id: `user-${now.getTime()}`,
+      id: `user-${Date.now()}`,
       sender: "user",
       kind: "text",
-      timestamp: formatClock(now),
+      timestamp: formatClock(new Date()),
       body: trimmed,
     };
-    const assistantMessage: SupportMessage = {
-      id: `assistant-${now.getTime()}`,
-      sender: "assistant",
-      kind: "text",
-      timestamp: formatClock(now),
-      body: CANNED_ASSISTANT_REPLY,
-    };
 
-    setMessages((prev) => [...prev, userMessage, assistantMessage]);
+    setMessages((prev) => [...prev, userMessage]);
+
+    const history = buildChatHistory([
+      ...messages.filter((message) => message.id !== GREETING_ID),
+      userMessage,
+    ]);
+
+    mutate({ clientId, messages: history });
   };
 
   const handleSubmit = () => {
@@ -81,17 +106,25 @@ const SupportChat = () => {
           userName={userName}
           userInitials={userInitials}
           accountName={accountName}
+          isTyping={isPending}
           onQuickReply={handleQuickReply}
           onReply={focusInput}
           onForward={focusInput}
         />
       </div>
 
+      {!clientId && (
+        <p className="border-t border-border px-4 py-3 text-center text-sm text-foreground-300 md:px-6">
+          Sign in to chat with support
+        </p>
+      )}
+
       <ChatComposer
         value={input}
         onChange={setInput}
         onSubmit={handleSubmit}
         inputRef={inputRef}
+        disabled={isPending || !clientId}
       />
     </div>
   );
