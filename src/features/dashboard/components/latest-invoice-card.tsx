@@ -34,14 +34,22 @@ const LatestInvoiceCard = ({ invoice, isLoading }: Props) => {
   }
 
   const status = invoiceStatusConfig[invoice.status];
+  const isOverdue = invoice.status === "overdue";
 
   return (
-    <SummaryCard label="Latest Invoice" icon={RiBillLine}>
+    <SummaryCard
+      label="Latest Invoice"
+      icon={RiBillLine}
+      iconTone={isOverdue ? "destructive" : "primary"}
+      interactive
+    >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-sm text-foreground-200">{invoice.invoiceNumber}</p>
-        <StatusBadge label={status.label} tone={status.tone} />
+        <p className="text-sm font-medium text-foreground-200">
+          {invoice.invoiceNumber}
+        </p>
+        <StatusBadge label={status.label} tone={status.tone} withDot />
       </div>
-      <p className="mt-3 text-2xl font-semibold tracking-tight text-foreground">
+      <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
         {formatCurrency(invoice.amount, invoice.currency)}
       </p>
       <p className="mt-2 text-xs text-foreground-300">

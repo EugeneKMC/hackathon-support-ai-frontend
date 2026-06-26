@@ -1,4 +1,4 @@
-import { RiInboxLine } from "react-icons/ri";
+import { RiInboxLine, RiArrowRightSLine } from "react-icons/ri";
 import StatusBadge from "@/features/dashboard/components/status-badge";
 import Skeleton from "@/components/ui/skeleton";
 import { seatStatusConfig } from "@/features/dashboard/config/badge-styles";
@@ -20,12 +20,12 @@ const SeatsTable = ({ items, isLoading, onRowClick }: Props) => {
 
   if (showEmpty) {
     return (
-      <section className="rounded-xl border border-border bg-card">
-        <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-          <span className="mb-3 flex size-10 items-center justify-center rounded-lg bg-secondary text-foreground-300">
+      <section className="rounded-2xl border border-border bg-card shadow-sm">
+        <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+          <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-secondary text-foreground-300 ring-1 ring-inset ring-border">
             <RiInboxLine className="size-5" aria-hidden />
           </span>
-          <p className="text-sm font-medium text-foreground">No seats yet</p>
+          <p className="text-sm font-semibold text-foreground">No seats yet</p>
           <p className="mt-1 text-xs text-foreground-300">
             Seats assigned to your account will show up here.
           </p>
@@ -35,19 +35,20 @@ const SeatsTable = ({ items, isLoading, onRowClick }: Props) => {
   }
 
   return (
-    <section className="rounded-xl border border-border bg-card">
+    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] border-collapse text-left">
           <thead>
-            <tr className="border-b border-border bg-gray-100">
+            <tr className="border-b border-border bg-muted/40">
               {columnHeaders.map((header) => (
                 <th
                   key={header}
-                  className="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-foreground-200"
+                  className="px-6 py-3.5 text-xs font-semibold uppercase tracking-wide text-foreground-200"
                 >
                   {header}
                 </th>
               ))}
+              <th className="w-10 px-6 py-3.5" aria-hidden />
             </tr>
           </thead>
           <tbody>
@@ -69,6 +70,9 @@ const SeatsTable = ({ items, isLoading, onRowClick }: Props) => {
                     <td className="px-6 py-4">
                       <Skeleton className="h-4 w-24" />
                     </td>
+                    <td className="px-6 py-4">
+                      <Skeleton className="size-4 rounded-md" />
+                    </td>
                   </tr>
                 ))
               : items.map((seat) => {
@@ -78,19 +82,29 @@ const SeatsTable = ({ items, isLoading, onRowClick }: Props) => {
                     <tr
                       key={seat.id}
                       onClick={() => onRowClick(seat)}
-                      className="cursor-pointer border-b border-border last:border-0 hover:bg-muted"
+                      className="group cursor-pointer border-b border-border transition-colors last:border-0 hover:bg-muted/60"
                     >
-                      <td className="whitespace-nowrap px-6 py-4 text-sm text-foreground">
+                      <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-foreground">
                         {seat.seatNumber}
                       </td>
                       <td className="whitespace-nowrap px-6 py-4 text-sm text-foreground-200">
                         {seat.assignedTo ?? "—"}
                       </td>
                       <td className="whitespace-nowrap px-6 py-4">
-                        <StatusBadge label={status.label} tone={status.tone} />
+                        <StatusBadge
+                          label={status.label}
+                          tone={status.tone}
+                          withDot
+                        />
                       </td>
                       <td className="whitespace-nowrap px-6 py-4 text-sm text-foreground-300">
                         {seat.assignedDate ? formatDate(seat.assignedDate) : "—"}
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <RiArrowRightSLine
+                          className="ml-auto size-4 text-foreground-300 transition-transform group-hover:translate-x-0.5"
+                          aria-hidden
+                        />
                       </td>
                     </tr>
                   );

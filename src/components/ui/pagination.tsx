@@ -21,9 +21,13 @@ const Pagination = ({
   onPageChange,
 }: Props) => {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <nav
+      aria-label="Pagination"
+      className="flex flex-wrap items-center justify-between gap-3 pt-1"
+    >
       <p className="text-sm text-foreground-300">
-        Page {pageNumber} of {Math.max(totalPages, 1)}
+        Page <span className="font-medium text-foreground-200">{pageNumber}</span>{" "}
+        of {Math.max(totalPages, 1)}
         {typeof totalCount === "number" ? ` · ${totalCount} total` : ""}
       </p>
 
@@ -32,6 +36,7 @@ const Pagination = ({
           type="button"
           variant="outline"
           size="sm"
+          className="rounded-xl"
           disabled={!hasPreviousPage}
           onClick={() => onPageChange(pageNumber - 1)}
         >
@@ -42,6 +47,7 @@ const Pagination = ({
           type="button"
           variant="outline"
           size="sm"
+          className="rounded-xl"
           disabled={!hasNextPage}
           onClick={() => onPageChange(pageNumber + 1)}
         >
@@ -49,7 +55,7 @@ const Pagination = ({
           <RiArrowRightSLine className="size-4" aria-hidden />
         </Button>
       </div>
-    </div>
+    </nav>
   );
 };
 
